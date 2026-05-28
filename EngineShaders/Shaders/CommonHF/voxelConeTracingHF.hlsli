@@ -57,7 +57,10 @@ inline float4 ConeTrace(in Texture3D<half4> voxels, in float3 P, in float3 N, in
 	const float coneCoefficient = 2 * tan(coneAperture * 0.5);
 
 	// We need to offset the cone start position to avoid sampling its own voxel (self-occlusion):
-	float dist = voxelSize0; // offset by cone dir so that first sample of all cones are not the same
+	// Always use clipmap0 voxelSize for the offset — consistent with Wicked Engine.
+	// Per-P clipmap adjustment caused level 0 surfaces to use a smaller offset → more self-occlusion
+	// → darker result → inverted brightness compared to higher clipmaps + dark outline at boundary.
+	float dist = voxelSize0;
 	float step_dist = dist;
 	float3 startPos = P + N * voxelSize0;
 

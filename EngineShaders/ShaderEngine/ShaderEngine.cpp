@@ -47,6 +47,9 @@ namespace vz::renderer
 	bool isColorGradingEnabled = false;
 	bool isGaussianSplattingEnabled = true;
 	bool isDDGIEnabled = false;
+	bool isVXGIEnabled = false;
+	bool isVXGIReflectionsEnabled = false;
+	uint32_t VXGI_DEBUG_CLIPMAP = VXGI_CLIPMAP_COUNT; // 기본값: 전체 클립맵 표시
 	bool isRaytracedShadowsEnabled = false;
 	bool isRTAOEnabled = false;
 	bool isRaytracedReflectionEnabled = false;
@@ -296,6 +299,8 @@ namespace vz::renderer
 		else
 #endif // VOXELIZATION_CONSERVATIVE_RASTERIZATION_ENABLED
 		{
+			// voxelizer pass는 VRS를 바인딩하지 않으므로 VRS 지원 여부와 무관하게 적용 가능.
+			// forced_sample_count = 8로 삼각형당 샘플 수를 늘려 복셀 커버리지를 개선.
 			rs.forced_sample_count = 8;
 		}
 		rasterizers[RSTYPE_VOXELIZE] = rs;
@@ -653,6 +658,14 @@ namespace vz
 
 		renderer::DDGI_RAYCOUNT = config::GetIntConfig("SHADER_ENGINE_SETTINGS", "DDGI_RAYCOUNT");
 		renderer::DDGI_BLEND_SPEED = config::GetFloatConfig("SHADER_ENGINE_SETTINGS", "DDGI_BLEND_SPEED");
+
+		renderer::isVXGIEnabled = config::GetBoolConfig("SHADER_ENGINE_SETTINGS", "VXGI_ENABLED");
+		renderer::isVXGIReflectionsEnabled = config::GetBoolConfig("SHADER_ENGINE_SETTINGS", "VXGI_REFLECTIONS_ENABLED");
+		{
+			int dbg = config::GetIntConfig("SHADER_ENGINE_SETTINGS", "VXGI_DEBUG_CLIPMAP");
+			renderer::VXGI_DEBUG_CLIPMAP = (dbg >= 0 && dbg <= (int)VXGI_CLIPMAP_COUNT)
+				? (uint32_t)dbg : VXGI_CLIPMAP_COUNT;
+		}
 
 		renderer::isDebugShapeEnabled = config::GetBoolConfig("DEBUG_SETTINGS", "DEBUG_SHAPE");
 		renderer::isDebugShapeCleanStart = config::GetBoolConfig("DEBUG_SETTINGS", "DEBUG_SHAPE_CLEAN_START");
